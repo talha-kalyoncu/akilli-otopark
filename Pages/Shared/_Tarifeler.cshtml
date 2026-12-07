@@ -1,0 +1,13 @@
+@model IReadOnlyList<Tarife>
+<div class="table-wrap">
+    <table class="data-table fares">
+        <thead><tr><th>Park yeri</th><th>Saatlik</th><th>Haftalık</th><th>Aylık</th></tr></thead>
+        <tbody>
+        @foreach (var t in Model)
+        {
+            <tr><th scope="row">@(t.Tur == "Sarjli" ? "Şarjlı" : "Standart")</th><td>@Tarife.Para(t.Saatlik)</td><td>@Tarife.Para(t.Haftalik)</td><td>@Tarife.Para(t.Aylik)</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+<p class="muted price-note">Anlık parkta başlayan her saat ücretlendirilir. Şarjlı yerin park ücretine elektrik tüketimi dahil değildir.</p>

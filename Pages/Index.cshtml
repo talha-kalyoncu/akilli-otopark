@@ -1,0 +1,29 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "Ana sayfa"; }
+
+<section class="hero">
+    <div class="hero-copy">
+        <p class="eyebrow">Umuttepe · Teknoloji Fakültesi</p>
+        <h1>Akıllı Otopark</h1>
+        <p>Kampüste saatlik park edebilir, elektrikli aracın için şarj istasyonlu yer seçebilirsin. Düzenli geliyorsan haftalık veya aylık abonelikle sana ayrılan yeri sabit ücretle kullan.</p>
+        <div class="hero-actions">
+            <a class="button primary" asp-page="/Abonelik">Abonelik al</a>
+            <a class="button ghost" href="#tarifeler">Tarifeler</a>
+        </div>
+    </div>
+    <dl class="capacity"><div><dt>Standart park yeri</dt><dd>120</dd></div><div><dt>Şarj istasyonlu yer</dt><dd>20</dd></div></dl>
+</section>
+<div class="home-details">
+    <section id="tarifeler" class="surface">
+        <h2>Otopark tarifeleri</h2>
+        <partial name="_Tarifeler" model="Model.Tarifeler" />
+    </section>
+    <section class="surface location-panel">
+        <h2>Konum</h2><p class="location">Kocaeli Üniversitesi Teknoloji Fakültesi</p>
+        <p class="muted">Umuttepe Yerleşkesi, İzmit / Kocaeli</p>
+        <iframe class="map" title="Teknoloji Fakültesi, Umuttepe Yerleşkesi haritası" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+                src="https://maps.google.com/maps?q=Kocaeli%20%C3%9Cniversitesi%20Teknoloji%20Fak%C3%BCltesi%20Umuttepe%20%C4%B0zmit&amp;hl=tr&amp;z=16&amp;output=embed"></iframe>
+        <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Kocaeli%20%C3%9Cniversitesi%20Teknoloji%20Fak%C3%BCltesi%20Umuttepe%20%C4%B0zmit" rel="noopener" target="_blank">Yol tarifi al ↗</a>
+    </section>
+</div>

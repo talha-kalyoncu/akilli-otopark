@@ -1,0 +1,123 @@
+@page
+@model GorevliModel
+@{ ViewData["Title"] = "Görevli paneli"; }
+<section class="page-head staff-head">
+    <div><h1>Görevli paneli</h1></div>
+    <form method="post" asp-page-handler="OturumuKapat"><button class="button secondary" type="submit">Oturumu kapat</button></form>
+</section>
+<section class="stats" aria-label="Otopark istatistikleri">
+    <div class="surface"><span>Toplam yer</span><strong>@Model.Yerler.Count</strong></div>
+    <div class="surface"><span>Fiziksel boş</span><strong>@(Model.Yerler.Count - Model.Dolu)</strong></div>
+    <div class="surface"><span>Aboneye ayrılan boş yer</span><strong>@Model.BosRezerve</strong></div>
+    <div class="surface"><span>Anlık müşteriye açık</span><strong>@(Model.Yerler.Count - Model.Dolu - Model.BosRezerve)</strong></div>
+    <div class="surface"><span>Aktif abone</span><strong>@Model.AktifAbone</strong></div>
+</section>
+@if (Model.Mesaj is not null) { <p class="notice" role="status">@Model.Mesaj</p> }
+<div class="split staff-work">
+    <section class="surface">
+        <h2>Araç işlemi</h2>
+        <form method="post" asp-page="/Gorevli">
+            <label for="plaka">Plaka</label>
+            <div class="input-row">
+                <input id="plaka" name="plaka" data-plate placeholder="41 ABC 123" maxlength="16" autocomplete="off" required />
+                <button type="button" class="button secondary" data-generate-plate="plaka">Plaka üret</button>
+            </div>
+            <label for="yerTuru">Park türü</label>
+            <select id="yerTuru" name="yerTuru"><option value="Standart">Standart</option><option value="Sarjli">Şarjlı</option></select>
+            <p class="muted form-note">Abone plakası tanındığında araç kendi yerine alınır.</p>
+            <div class="action-row">
+                <button class="button primary" asp-page-handler="Giris" type="submit">Giriş kaydet</button>
+                <button class="button secondary" asp-page-handler="Cikis" type="submit">Çıkış kaydet</button>
+            </div>
+        </form>
+    </section>
+    <section class="surface" id="vehicles" data-plate-list data-clock="@GorevliModel.UnixMs(Model.SimdiUtc)">
+        <h2>İçerideki araçlar <small>@Model.Dolu</small></h2>
+        <div class="plate-search"><span aria-hidden="true"></span><input id="plateSearch" type="search" data-plate data-list-search aria-label="İçerideki araçlarda plaka ara" autocomplete="off" placeholder="Plaka ara" /></div>
+        <div class="vehicle-scroll" role="region" aria-label="İçerideki araç listesi" tabindex="0">
+            <table class="data-table"><thead><tr><th>Plaka</th><th>Yer</th><th>Müşteri</th><th>Giriş</th><th>Tutar</th></tr></thead>
+            <tbody>
+            @foreach (var y in Model.IceridekiAraclar)
+            {
+                var giris = y.GirisUtc!.Value;
+                <tr data-reg="@y.Plaka" data-start="@GorevliModel.UnixMs(giris)" data-rate="@y.Saatlik">
+                    <th scope="row">@Plakalar.Goster(y.Plaka!)</th><td>@y.No</td><td>@(y.Abone ? "Abone" : "Anlık")</td>
+                    <td title="@giris.AddHours(3).ToString("dd.MM.yyyy HH:mm")">@giris.AddHours(3).ToString("HH:mm")</td>
+                    <td data-fee>@Tarife.Para(y.Tutar)</td>
+                </tr>
+            }
+            </tbody></table>
+        </div>
+        <p class="muted" id="noResults" data-list-empty hidden="@(Model.Dolu > 0 ? "hidden" : null)">@(Model.Dolu == 0 ? "İçeride araç yok." : "Bu plakayla eşleşen araç yok.")</p>
+    </section>
+</div>
+<section class="surface cash">
+    <h2>Ciro</h2>
+    <div class="cash-grid">
+        <div><span>Haftalık abonelik</span><strong>@Tarife.Para(Model.Haftalik)</strong></div>
+        <div><span>Aylık abonelik</span><strong>@Tarife.Para(Model.Aylik)</strong></div>
+        <div><span>Park tahsilatı</span><strong>@Tarife.Para(Model.Tahsilat)</strong></div>
+        <div><span>İçeride biriken</span><strong id="pending">@Tarife.Para(Model.Bekleyen)</strong></div>
+        <div class="total"><span>Bekleyen dahil toplam</span><strong id="gross" data-paid="@Model.Kasa">@Tarife.Para(Model.Kasa + Model.Bekleyen)</strong></div>
+    </div>
+</section>
+
+<section class="surface park-section" data-plate-list>
+    <h2>Aktif aboneler <small>@Model.AktifAbone</small></h2>
+    <div class="plate-search">
+        <span aria-hidden="true"></span>
+        <input type="search" data-plate data-list-search aria-label="Abonelerde plaka ara" autocomplete="off" placeholder="Plaka ara" />
+    </div>
+    <div class="vehicle-scroll" role="region" aria-label="Aktif aboneler listesi" tabindex="0">
+        <table class="data-table">
+            <thead><tr><th>Plaka</th><th>Ad soyad</th><th>Park yeri</th><th>Plan</th><th>Son geçerli gün</th></tr></thead>
+            <tbody>
+            @foreach (var abone in Model.Aboneler)
+            {
+                <tr data-reg="@abone.Plaka">
+                    <th scope="row">@Plakalar.Goster(abone.Plaka)</th>
+                    <td>@abone.AdSoyad</td>
+                    <td>@abone.YerNo</td>
+                    <td>@abone.Plan</td>
+                    <td>@abone.SonGun.ToString("dd.MM.yyyy")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <p class="muted" data-list-empty hidden="@(Model.AktifAbone > 0 ? "hidden" : null)">@(Model.AktifAbone == 0 ? "Aktif abone yok." : "Bu plakayla eşleşen abone yok.")</p>
+</section>
+
+@if (Model.CikisOnayi is { } arac)
+{
+    var sure = Model.SimdiUtc - arac.GirisUtc!.Value;
+    <dialog id="checkout" open aria-labelledby="checkoutTitle">
+        <h2 id="checkoutTitle">Çıkış ve tahsilat</h2>
+        @if (Model.Mesaj is not null) { <p class="notice">@Model.Mesaj</p> }
+        <p class="receipt-plate">@Plakalar.Goster(arac.Plaka!)</p>
+        <dl class="receipt"><div><dt>Park süresi</dt><dd>@((int)sure.TotalHours) sa @sure.Minutes dk</dd></div>
+            <div><dt>Saatlik tarife</dt><dd>@Tarife.Para(arac.Saatlik)</dd></div>
+            <div><dt>Alınacak ücret</dt><dd><strong>@Tarife.Para(arac.Tutar)</strong></dd></div></dl>
+        <form method="post" asp-page-handler="Tahsil">
+            <input type="hidden" name="plaka" value="@arac.Plaka" />
+            <input type="hidden" name="hareketId" value="@arac.HareketId" />
+            <input type="hidden" name="tutar" value="@arac.Tutar" />
+            <div class="action-row"><button type="submit" class="button primary">Ücreti aldım, çıkışı kaydet</button>
+            <a class="button secondary" asp-page="/Gorevli">Vazgeç</a></div>
+        </form>
+    </dialog>
+}
+@foreach (var (tur, baslik) in new[] { ("Standart", "Standart park yerleri"), ("Sarjli", "Şarjlı park yerleri") })
+{
+    var yerler = Model.Yerler.Where(yer => yer.Tur == tur).ToList();
+    var musait = yerler.Count(yer => yer.Plaka is null && !yer.Rezerve);
+    <section class="surface park-section">
+        <h2>@baslik <small>@musait / @yerler.Count müsait</small></h2>
+        <ul class="park-grid">
+        @foreach (var yer in yerler)
+        {
+            <li class="@yer.DurumSinifi"><strong>@yer.No.ToString("D3")</strong><span>@yer.Durum</span></li>
+        }
+        </ul>
+    </section>
+}

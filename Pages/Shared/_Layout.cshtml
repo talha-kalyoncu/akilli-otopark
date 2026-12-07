@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Akıllı Otopark</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="frame header-inner">
+            <a class="brand" asp-page="/Index"><span aria-hidden="true">P</span> Akıllı Otopark</a>
+            <nav aria-label="Ana menü">
+                <a asp-page="/Index">Ana sayfa</a>
+                <a asp-page="/Abonelik">Abonelik</a>
+                <a asp-page="/Gorevli">Görevli paneli</a>
+            </nav>
+        </div>
+    </header>
+    <main class="frame content">
+        @RenderBody()
+    </main>
+    <footer class="frame footer">
+        <div><strong>Akıllı Otopark</strong><span>İzmit, Kocaeli · 555 010 41 41</span></div>
+        <div><strong>Talha Kalyoncu</strong><span>Öğrenci No. 241307096</span></div>
+    </footer>
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

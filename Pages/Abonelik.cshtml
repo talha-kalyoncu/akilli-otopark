@@ -1,0 +1,44 @@
+@page
+@model AbonelikModel
+@{
+    ViewData["Title"] = "Abonelik";
+}
+
+<section class="page-head">
+    <h1>Otopark aboneliği</h1>
+    <p>Park türünü ve süreyi seç. Uygun yer varsa aboneliğin bugün başlar.</p>
+</section>
+<div class="split">
+    <section class="surface">
+        <h2>Abonelik oluştur</h2>
+        @if (Model.Sonuc is not null)
+        {
+            <p class="notice success" role="status">@Model.Sonuc</p>
+        }
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="validation" role="alert"></div>
+            <label asp-for="MusteriAdi">Ad soyad</label>
+            <input asp-for="MusteriAdi" maxlength="100" required />
+            <span asp-validation-for="MusteriAdi" class="validation"></span>
+            <label asp-for="Telefon">Telefon</label>
+            <div class="input-row"><input asp-for="Telefon" type="tel" data-phone placeholder="555 123 45 67" maxlength="13" autocomplete="tel-national" required />
+                <button type="button" class="button secondary" data-generate-phone="Telefon">Numara üret</button></div>
+            <span asp-validation-for="Telefon" class="validation"></span>
+            <label asp-for="Plaka">Plaka</label>
+            <div class="input-row"><input asp-for="Plaka" data-plate placeholder="41 ABC 123" maxlength="16" autocomplete="off" required />
+                <button type="button" class="button secondary" data-generate-plate="Plaka">Plaka üret</button></div>
+            <span asp-validation-for="Plaka" class="validation"></span>
+            <label asp-for="YerTuru">Park türü</label>
+            <select asp-for="YerTuru"><option value="Standart">Standart</option><option value="Sarjli">Şarjlı</option></select>
+            <span asp-validation-for="YerTuru" class="validation"></span>
+            <label asp-for="Plan">Kiralama süresi</label>
+            <select asp-for="Plan"><option value="Haftalık">1 hafta</option><option value="Aylık">1 ay</option></select>
+            <span asp-validation-for="Plan" class="validation"></span>
+            <button class="button primary" type="submit">Park yeri ayır</button>
+        </form>
+    </section>
+    <aside class="surface">
+        <h2>Tarifeler</h2>
+        <partial name="_Tarifeler" model="Model.Tarifeler" />
+    </aside>
+</div>
